@@ -841,7 +841,7 @@ end
 		Name = Outfitter.cRidingOutfit,
 		ID = "Riding",
 		Category = "TRADE",
-		Script = Outfitter:GenerateScriptHeader("MOUNTED NOT_MOUNTED", Outfitter.cRidingOutfitDescription)..
+		Script = Outfitter:GenerateScriptHeader("MOUNTED NOT_MOUNTED PLAYER_ENTERING_WORLD PLAYER_REGEN_ENABLED ZONE_CHANGED_NEW_AREA ZONE_CHANGED ZONE_CHANGED_INDOORS", Outfitter.cRidingOutfitDescription)..
 [[
 -- $SETTING DisableBG={type="boolean", label="Don't equip in Battlegrounds", default=true}
 -- $SETTING DisableInstance={type="boolean", label="Don't equip in dungeons", default=true}
@@ -849,27 +849,37 @@ end
 -- $SETTING StayEquippedWhileFalling={type="boolean", label="Leave equipped while falling", default=false}
 -- $SETTING UnequipDelay={type="number", label="Wait", suffix="seconds before unequipping", default=0}
 
+local inInstance, instanceType = IsInInstance()
+
+if setting.DisableInstance and inInstance and (instanceType == "raid" or instanceType == "party") then
+    self.UnequipWhenNotFalling = nil
+    self:UnregisterEvent("TIMER")
+    -- Cancel only the delay this riding script added, not another outfit's delay.
+    if self.RidingDelayUpdateTime == Outfitter.LastEquipmentUpdateTime then
+        Outfitter.LastEquipmentUpdateTime = self.RidingDelayPreviousTime
+        Outfitter.SchedulerLib:UnscheduleTask(Outfitter.UpdateEquippedItems, Outfitter)
+    end
+    self.RidingDelayUpdateTime = nil
+    self.RidingDelayPreviousTime = nil
+    equip = false
+
 -- Equip on mount unless it's disabled
 
-if event == "MOUNTED" then
-    -- The disable options are only checked inside the mounting handler.  This way
-    -- the outfit won't equip automatically, but if the player chooses to
-    -- manually equip it after mounting, then Outfitter will still unequip
-    -- it for them when they dismount
+elseif event == "MOUNTED" then
+    self.UnequipWhenNotFalling = nil
+    self:UnregisterEvent("TIMER")
 
-    local inInstance, instanceType = IsInInstance()
-
-    if (setting.DisableInstance and inInstance and (instanceType == "raid" or instanceType == "party"))
-    or (setting.DisableBG and Outfitter:InBattlegroundZone())
+    if (setting.DisableBG and Outfitter:InBattlegroundZone())
     or (setting.DisablePVP and UnitIsPVP("player")) then
         return
     end
 
     equip = true
 
--- Unequip on dismount
+-- Unequip on dismount, including when a loading screen missed the dismount event
 
-elseif event == "NOT_MOUNTED" then
+elseif event == "NOT_MOUNTED"
+or (event ~= "TIMER" and isEquipped and (not IsMounted() or UnitOnTaxi("player"))) then
     if not setting.StayEquippedWhileFalling then
         equip = false
     else
@@ -880,6 +890,15 @@ elseif event == "NOT_MOUNTED" then
 
     if setting.UnequipDelay then
         delay = setting.UnequipDelay
+        if equip == false and isEquipped then
+            local updateTime = time + delay - Outfitter.cMinEquipmentUpdateInterval
+            if updateTime > Outfitter.LastEquipmentUpdateTime then
+                if self.RidingDelayUpdateTime ~= Outfitter.LastEquipmentUpdateTime then
+                    self.RidingDelayPreviousTime = Outfitter.LastEquipmentUpdateTime
+                end
+                self.RidingDelayUpdateTime = updateTime
+            end
+        end
     end
 
 -- Check to see if the player is no longer falling

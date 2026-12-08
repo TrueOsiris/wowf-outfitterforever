@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed:** Riding outfits are rechecked after loading screens, zone changes and combat, so riding gear is removed after a missed dismount. When "Don't equip in dungeons" is enabled, entering a dungeon or raid also removes the outfit, including after combat if the script was disabled during combat. A riding dismount delay no longer holds the gear on in a dungeon.
+
 ## 1.12.4
 
 - **Fixed:** the Shaman: Ghost Wolf outfit didn't go on for Enhancement shamans with Improved Ghost Wolf. Outfitter now spots Ghost Wolf by its name and icon too, and one buff it can't read no longer stops it from seeing the buffs after it. Thanks nick1192 (issue #19).
