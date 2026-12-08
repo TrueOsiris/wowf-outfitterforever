@@ -1119,6 +1119,20 @@ do
 		W.Tick(0.1)
 		local dialog = O.OutfitBar.SettingsDialog
 		Check(dialog and dialog:IsShown(), "it opens the outfit bar's settings")
+		local close = dialog and dialog.CloseButton
+		Check(close and close:IsVisible(), "the outfit bar's settings have a visible close button")
+		if close then
+			dialog.ShowKeysCheckbutton:Click()
+			local hideKeys = O.Settings.OutfitBar.HideKeys
+			close:Click()
+			W.Tick(0.1)
+			Check(not dialog:IsShown(), "the close button closes the settings")
+			barSettings:Click()
+			W.Tick(0.1)
+			Check(dialog:IsShown() and dialog.CloseButton == close, "settings reopen with the same close button")
+			Check(O.Settings.OutfitBar.HideKeys == hideKeys, "closing keeps the changed setting")
+			dialog.ShowKeysCheckbutton:Click()
+		end
 		barSettings:Click()
 		W.Tick(0.1)
 		Check(dialog and not dialog:IsShown(), "and closes them")

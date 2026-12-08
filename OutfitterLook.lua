@@ -2523,6 +2523,9 @@ local function StyleBarSettings(self)
 	self:SetBackdrop(nil)
 	Fill(self, C.win)
 	Border(self, C.btnEdge)
+	self.CloseButton = FlatButton(self, "X", 18, 18)
+	self.CloseButton:SetPoint("TOPRIGHT", self, "TOPRIGHT", -3, -3)
+	self.CloseButton:SetScript("OnClick", function() self:HideDialog() end)
 	for _, key in ipairs({ "SizeSlider", "AlphaSlider", "CombatAlphaSlider" }) do StyleSlider(self[key]) end
 	-- Upstream stacked its checkboxes overlapping (they were 24 high, 7 apart);
 	-- the switches get a row each, under the sliders
