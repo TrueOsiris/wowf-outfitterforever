@@ -18,6 +18,17 @@ for _, projectId in ipairs({ 18, 1 }) do
 		end
 	end
 end
+-- Outfit icons on the game's bag buttons
+do
+	local runner = assert(loadfile("tests/bag_icons.lua"))
+	local ok, result = pcall(runner)
+	if not ok then
+		print("Bag icon tests crashed: " .. tostring(result))
+		failures = failures + 1
+	else
+		failures = failures + result
+	end
+end
 -- What's saved has to survive a /reload
 do
 	local runner = assert(loadfile("tests/reload.lua"))

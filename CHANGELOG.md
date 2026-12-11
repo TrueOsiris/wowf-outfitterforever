@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **New:** gear in the default bags shows a small icon for each outfit that uses it.
 - **Changed:** the outfit bar's settings panel now has a close button.
 - **Fixed:** Riding outfits are rechecked after loading screens, zone changes and combat, so riding gear is removed after a missed dismount. When "Don't equip in dungeons" is enabled, entering a dungeon or raid also removes the outfit, including after combat if the script was disabled during combat. A riding dismount delay no longer holds the gear on in a dungeon.
 

@@ -63,6 +63,7 @@ Theme.lua
 OutfitterLook.lua
 
 OutfitterLDB.lua
+OutfitterBagIcons.lua
 OutfitterBaganator.lua
 OutfitterArkInventory.lua
 
