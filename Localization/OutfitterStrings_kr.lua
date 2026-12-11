@@ -358,6 +358,8 @@ if GetLocale() == "koKR" then
 	Outfitter.cLookResetOneDescription = "기본값으로 되돌립니다."
 	Outfitter.cLookColorHeader = "제목 막대"
 	Outfitter.cLookOpenWithCharacter = "캐릭터 창과 함께 열기"
+	Outfitter.cLookBagIcons = "가방의 장비 세트 아이콘"
+	Outfitter.cLookBagIconsDescription = "기본 가방의 장비에 해당 장비 세트의 아이콘을 표시합니다."
 	Outfitter.cLookOpenWithCharacterDescription = "캐릭터 창을 열 때마다 Outfitter Forever가 열립니다."
 	Outfitter.cLookOutfitStatChanges = "장비 세트 아이템의 능력치 변화"
 	Outfitter.cLookOutfitStatChangesDescription = "아이템 비교에 나오는 장비 세트 아이템도 착용 중인 아이템처럼 +/- 능력치 변화를 보여줍니다. \"아이템 비교에 장비 세트 포함\"이 필요합니다."

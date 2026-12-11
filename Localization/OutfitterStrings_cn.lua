@@ -479,6 +479,8 @@ if GetLocale() == "zhCN" then
 	Outfitter.cLookResetOneDescription = "恢复默认。"
 	Outfitter.cLookColorHeader = "标题栏"
 	Outfitter.cLookOpenWithCharacter = "随角色窗口打开"
+	Outfitter.cLookBagIcons = "背包中的套装图标"
+	Outfitter.cLookBagIconsDescription = "在默认背包的装备上显示所属套装的图标。"
 	Outfitter.cLookOpenWithCharacterDescription = "每次打开角色窗口时都会打开 Outfitter Forever。"
 	Outfitter.cLookOutfitStatChanges = "套装物品的属性变化"
 	Outfitter.cLookOutfitStatChangesDescription = "物品比较中的套装物品也会像你身上的物品一样显示 +/- 属性变化。需要开启“物品比较中的套装”。"

@@ -8,7 +8,8 @@ local function UpdateButton(button, bagFrame)
 	local slot = button:GetID()
 	local item
 
-	if Outfitter:IsInitialized() and type(bag) == "number" and bag >= 0
+	if Outfitter:IsInitialized() and not Outfitter.Settings.Options.DisableBagIcons
+	and type(bag) == "number" and bag >= 0
 	and bag <= Outfitter.NUM_TOTAL_EQUIPPED_BAG_SLOTS and slot then
 		item = Outfitter:GetBagItemInfo(bag, slot)
 	end
@@ -88,6 +89,11 @@ local function Refresh()
 	for frame in pairs(followedFrames) do
 		UpdateBag(frame)
 	end
+end
+
+function Outfitter:SetShowBagIcons(show)
+	self.Settings.Options.DisableBagIcons = not show or nil
+	Refresh()
 end
 
 local function QueueRefresh()

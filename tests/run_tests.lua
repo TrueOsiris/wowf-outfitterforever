@@ -1068,6 +1068,7 @@ do
 		{ env.OutfitterShowHotkeyMessages, O.cShowHotkeyMessages, O.cLookHotkeyMessagesDescription },
 		{ env.OutfitterTooltipInfo, O.cTooltipInfo, O.cLookTooltipInfoDescription },
 		{ env.OutfitterItemComparisons, O.cLookItemComparisons, O.cLookItemComparisonsDescription },
+		{ look.BagIcons, O.cLookBagIcons, O.cLookBagIconsDescription },
 		{ env.OutfitterShowMinimapButton, O.cShowMinimapButton, O.cLookMinimapButtonDescription },
 		{ env.OutfitterShowOutfitBar, O.cShowOutfitBar, O.cLookOutfitBarDescription },
 		{ env.OutfitterUseSidebarTab, O.cSidebarTab, O.cLookSidebarTabDescription },

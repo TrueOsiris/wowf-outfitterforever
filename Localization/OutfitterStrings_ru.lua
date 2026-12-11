@@ -471,6 +471,8 @@ if GetLocale() == "ruRU" then
 	Outfitter.cLookResetOneDescription = "Вернуть значение по умолчанию."
 	Outfitter.cLookColorHeader = "Заголовок"
 	Outfitter.cLookOpenWithCharacter = "Открывать с окном персонажа"
+	Outfitter.cLookBagIcons = "Значки комплектов в сумках"
+	Outfitter.cLookBagIconsDescription = "Показывать значки комплектов на их предметах в стандартных сумках."
 	Outfitter.cLookOpenWithCharacterDescription = "Outfitter Forever открывается каждый раз, когда вы открываете окно персонажа."
 	Outfitter.cLookOutfitStatChanges = "Изменения характеристик для предметов комплектов"
 	Outfitter.cLookOutfitStatChangesDescription = "Предметы ваших комплектов при сравнении тоже показывают изменения характеристик +/-, как надетый предмет. Нужен параметр «Комплекты в сравнении»."

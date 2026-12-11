@@ -62,6 +62,32 @@ if Shown(1) and Shown(2) then
 end
 Check(not bag.Items[2].OutfitterSetIcons, "an unrelated item gets no icons")
 
+W.PlayerTogglesCharacter()
+O:ToggleOutfitterFrame()
+O:ShowPanel(2)
+W.Tick(0.2)
+local look = env.OutfitterFrame.Look
+look.OptionsSwitch[3]:Click()
+local switch = look.BagIcons
+Check(switch and switch:IsVisible() and switch:IsOn(), "the Quick access option is on by default")
+Check(switch.label:GetText() == O.cLookBagIcons, "the switch identifies the bag icons")
+switch:Click()
+Check(O.Settings.Options.DisableBagIcons == true and not switch:IsOn(), "turning the switch off saves the setting")
+Check(not Shown(1) and not Shown(2), "turning it off immediately hides icons in an open bag")
+local getBagItemInfo, reads = O.GetBagItemInfo, 0
+O.GetBagItemInfo = function(...) reads = reads + 1 return getBagItemInfo(...) end
+bag:UpdateItems()
+O.GetBagItemInfo = getBagItemInfo
+Check(reads == 0 and not Shown(1), "redrawing while disabled neither reads items nor restores icons")
+bag:Hide()
+switch:Click()
+Check(not O.Settings.Options.DisableBagIcons and switch:IsOn(), "turning the switch back on saves the setting")
+bag:Show()
+Check(Shown(1) and Shown(2), "reopening the bag shows both icons again")
+switch:Click()
+switch:Click()
+Check(Shown(1) and Shown(2), "reenabling also restores icons immediately in an open bag")
+
 local third = Add("Bag icon C", 333)
 local fourth = Add("Bag icon D", 444)
 W.Tick(0.2)

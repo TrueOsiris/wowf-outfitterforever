@@ -18,7 +18,7 @@ It works like the Outfitter you know, with the same outfits, menus and scripts. 
 - **Quick access.** A minimap menu, an optional outfit bar (each button shows its key binding, a red edge when the outfit is missing gear, and a pulsing edge with a pocket watch while its armor waits for combat to end), key bindings, `/outfitter` commands for macros, and a LibDataBroker entry (Titan Panel, ChocolateBar, ...) with the name and icon of the outfit you're wearing.
 - **Generate outfits** that maximize a stat or a mix of stats, or use your Pawn weights (needs Pawn).
 - **Extras.** An icon picker, item tooltips that show which outfits use the item, and a title, helm and cloak setting for each outfit.
-- **Outfit icons in bags.** Gear in the default bags shows the icons of every outfit that uses it, starting at the bottom left of the item.
+- **Outfit icons in bags.** Gear in the default bags shows the icons of every outfit that uses it, starting at the bottom left of the item. Turn them on or off under Options > Quick access.
 - **Works with Baganator.** With the Baganator bag addon, each outfit's gear gets its own group in your bags.
 - **The Forever look.** The window, its dialogs, the outfit bar and the menus share the flat dark look of TauntMaster Forever, ToppedOff Forever and BattleText Forever.
 - **Easy to read.** The Display tab sets the size of the window, its dialogs and menus and of their text (type an exact size, like 90.55), the fonts (a separate one for headings, outline, shadow), and the colors: High contrast, Blue or Light, or your own, with a color wheel or hex codes. Each setting has its own reset button.

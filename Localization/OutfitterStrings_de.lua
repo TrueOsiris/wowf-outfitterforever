@@ -340,6 +340,8 @@ if GetLocale() == "deDE" then
 	Outfitter.cLookResetOneDescription = "Zurück zum Standard."
 	Outfitter.cLookColorHeader = "Kopfleiste"
 	Outfitter.cLookOpenWithCharacter = "Mit dem Charakterfenster öffnen"
+	Outfitter.cLookBagIcons = "Outfit-Symbole in Taschen"
+	Outfitter.cLookBagIconsDescription = "Zeigt die Symbole der Outfits auf ihren Gegenständen in den Standardtaschen."
 	Outfitter.cLookOpenWithCharacterDescription = "Outfitter Forever öffnet sich immer, wenn du dein Charakterfenster öffnest."
 	Outfitter.cLookOutfitStatChanges = "Werteänderungen für Outfit-Gegenstände"
 	Outfitter.cLookOutfitStatChangesDescription = "Die Gegenstände deiner Outfits im Gegenstandsvergleich zeigen auch die +/- Werteänderungen, wie der Gegenstand, den du trägst. Benötigt „Outfits im Gegenstandsvergleich“."

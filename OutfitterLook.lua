@@ -1248,6 +1248,7 @@ local function StyleOptions(look)
 			{ "OutfitterShowOutfitBar", Outfitter.cShowOutfitBar, Outfitter.cLookOutfitBarDescription },
 			{ "OutfitterUseSidebarTab", Outfitter.cSidebarTab, Outfitter.cLookSidebarTabDescription },
 			{ "OpenWithCharacter" },
+			{ "BagIcons" },
 			{ "RightClick" } } },
 	}
 	-- The page buttons, then the cards under them
@@ -1292,6 +1293,21 @@ local function StyleOptions(look)
 				switch.label:SetPoint("LEFT", switch, "RIGHT", 8, 0)
 				switch.label:SetJustifyH("LEFT")
 				look.OpenWithCharacter = switch
+				row = { widget = switch, label = switch.label }
+			elseif checkName == "BagIcons" then
+				local switch = SwitchWidget(card)
+				switch:SetFrameLevel(card:GetFrameLevel() + 2)
+				switch:SetScript("OnClick", function(self)
+					PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+					Outfitter:SetShowBagIcons(not self:IsOn())
+					self:SetOn(not Outfitter.Settings.Options.DisableBagIcons)
+				end)
+				T.Tooltip(switch, Outfitter.cLookBagIcons, Outfitter.cLookBagIconsDescription)
+				switch.label = Text(switch, Outfitter.cLookBagIcons, "GameFontHighlightSmall", C.title)
+				switch.label:SetPoint("LEFT", switch, "RIGHT", 8, 0)
+				switch.label:SetJustifyH("LEFT")
+				switch:SetOn(not (Outfitter.Settings and Outfitter.Settings.Options.DisableBagIcons))
+				look.BagIcons = switch
 				row = { widget = switch, label = switch.label }
 			elseif checkName == "OutfitStatChanges" then
 				-- "+/-" stat changes on the outfits' comparison tooltips
@@ -2044,6 +2060,7 @@ function Outfitter:ApplyLook()
 		if look.OptionsScripts then look.OptionsScripts:SetOn(not self.Settings.Options.DisableAutoSwitch) end
 		if look.RightClick then look.RightClick.Refresh() end
 		if look.OpenWithCharacter then look.OpenWithCharacter:SetOn(self.Settings.Options.OpenWithCharacter) end
+		if look.BagIcons then look.BagIcons:SetOn(not self.Settings.Options.DisableBagIcons) end
 		if look.OutfitStatChanges then look.OutfitStatChanges:SetOn(self.Settings.Options.ShowOutfitStatChanges) end
 		bar:SetShown(highlight:IsShown())
 		-- The Equipment Manager tab's row is hidden when there's no tab

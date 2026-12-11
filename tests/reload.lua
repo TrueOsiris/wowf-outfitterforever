@@ -117,6 +117,24 @@ end
 local STARTER = "5=1003 8=1005 16=1008 17=1009"
 local GEARED = "1=1001 5=1003 8=1006 11=1012 16=1008 17=1009"   -- helm and ring on, boots swapped
 
+local bagIconState = Session(NewCharacter(), function(S)
+	S.W.PlayerTogglesCharacter()
+	S.O:ToggleOutfitterFrame()
+	S.O:ShowPanel(2)
+	local switch = S.env.OutfitterFrame.Look.BagIcons
+	Check(switch:IsOn(), "bag icons are enabled by default")
+	switch:Click()
+	Check(S.O.Settings.Options.DisableBagIcons == true, "disabling bag icons is saved")
+end)
+Session(bagIconState, function(S)
+	S.W.PlayerTogglesCharacter()
+	S.O:ToggleOutfitterFrame()
+	S.O:ShowPanel(2)
+	local switch = S.env.OutfitterFrame.Look.BagIcons
+	Check(S.O.Settings.Options.DisableBagIcons == true and not switch:IsOn(),
+		"bag icons stay disabled after a reload and the switch reflects it")
+end)
+
 ----------------------------------------
 -- A new character puts on gear as it levels, then reloads
 ----------------------------------------

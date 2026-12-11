@@ -454,6 +454,8 @@ if GetLocale() == "frFR" then
 	Outfitter.cLookResetOneDescription = "Revenir à la valeur par défaut."
 	Outfitter.cLookColorHeader = "Barre de titre"
 	Outfitter.cLookOpenWithCharacter = "Ouvrir avec la fenêtre de personnage"
+	Outfitter.cLookBagIcons = "Icônes de tenue dans les sacs"
+	Outfitter.cLookBagIconsDescription = "Affiche les icônes des tenues sur leurs équipements dans les sacs par défaut."
 	Outfitter.cLookOpenWithCharacterDescription = "Outfitter Forever s'ouvre chaque fois que vous ouvrez votre fenêtre de personnage."
 	Outfitter.cLookOutfitStatChanges = "Changements de caractéristiques des objets de tenue"
 	Outfitter.cLookOutfitStatChangesDescription = "Les objets de vos tenues dans une comparaison d'objets montrent aussi les changements +/- de caractéristiques, comme l'objet que vous portez. Nécessite « Tenues dans les comparaisons »."
