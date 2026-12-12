@@ -121,7 +121,7 @@ F.C_AddOns = {
 			if key == field then return value end
 		end
 	end,
-	IsAddOnLoaded = function(addon) return addon == W.addonName end,
+	IsAddOnLoaded = function(addon) return addon == W.addonName or (W.otherAddons or {})[addon] == true end,
 	GetAddOnInfo = function(addon) return addon, addon, "", true, "INSECURE", false end,
 	GetNumAddOns = function() return 1 end,
 	LoadAddOn = function() return false, "MISSING" end,
@@ -287,7 +287,7 @@ function F.GetCombatRatingBonus() return 0 end
 -- Stances
 local FORMS = {
 	WARRIOR = { { 132349, 2457 }, { 132341, 71 }, { 132275, 2458 } },
-	DRUID = { { 132276, 5487 }, { 132115, 768 }, { 132144, 783 } },
+	DRUID = { { 132276, 5487 }, { 132115, 768 }, { 132144, 783 }, { 132112, 1066 } },
 }
 function F.GetNumShapeshiftForms() return #(FORMS[W.player.class] or {}) end
 function F.GetShapeshiftForm() return W.player.form end

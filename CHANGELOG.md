@@ -6,6 +6,20 @@
 - **Changed:** the outfit bar's settings panel now has a close button.
 - **Fixed:** Riding outfits are rechecked after loading screens, zone changes and combat, so riding gear is removed after a missed dismount. When "Don't equip in dungeons" is enabled, entering a dungeon or raid also removes the outfit, including after combat if the script was disabled during combat. A riding dismount delay no longer holds the gear on in a dungeon.
 
+## 1.13.2
+
+- **Fixed:** with ArkInventory's `outfit("Name")` rules, items could show up on the wrong outfit's bar after switching outfits until you pressed ArkInventory's Refresh. The bags now sort themselves again once the swap is done (after combat if you're fighting).
+- **Fixed:** with Chonky Character Sheet, the Outfitter window opened on top of the wider character sheet, and the slot checkboxes were hidden behind its slot rows. The window now opens beside it and the checkboxes show.
+- Thanks jsabin69 for finding these and sending the fixes (issue #23).
+
+## 1.13.1
+
+- **Fixed:** druids who already used Outfitter didn't get the new Druid: Aquatic Form outfit on their list (only new characters did). It now shows up once after updating; if you delete it, it stays gone. Thanks MiaAliceSuh (issue #22).
+
+## 1.13.0
+
+- **New:** a Druid: Aquatic Form outfit, worn while you're in Aquatic Form (like the other form outfits, with the same options in its automation settings). Thanks MiaAliceSuh (issue #21).
+
 ## 1.12.4
 
 - **Fixed:** the Shaman: Ghost Wolf outfit didn't go on for Enhancement shamans with Improved Ghost Wolf. Outfitter now spots Ghost Wolf by its name and icon too, and one buff it can't read no longer stops it from seeing the buffs after it. Thanks nick1192 (issue #19).

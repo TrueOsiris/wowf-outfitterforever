@@ -153,5 +153,45 @@ Form(0)
 Check(not O:WearingOutfit(bear), "with \"Keep on\" off, leaving Bear Form in a dungeon takes it off as before")
 Zone(nil)
 
+-- Aquatic Form (issue #21): its outfit goes on in the form and comes off after
+O:WearOutfit(healing)
+W.Tick(3)
+local aquatic = MakeOutfit("4. Aquatic", { FeetSlot = 1005 }, "Aquatic")
+aquatic.ScriptSettings.UnequipComplete = true
+Check(O:GetScript(aquatic) and O:GetScript(aquatic):find("AQUATIC_FORM", 1, true), "Aquatic has the Aquatic Form script")
+Form(4)
+Check(O:WearingOutfit(aquatic) and W.equipped[8] == 1005, "Aquatic Form puts on the Aquatic outfit (feet have " .. tostring(W.equipped[8]) .. ")")
+Check(not O:WearingOutfit(bear) and not O:WearingOutfit(cat), "and no other form outfit")
+Form(0)
+Check(not O:WearingOutfit(aquatic), "leaving Aquatic Form takes it off")
+local listed
+for _, info in ipairs(O.cClassSpecialOutfits.DRUID) do listed = listed or info.ScriptID == "Aquatic" end
+Check(listed, "Aquatic Form is in the druid's special outfits")
+
+-- Issue #22: a druid from before 1.13.0 already has the other form outfits, and
+-- gets Druid: Aquatic Form on the list once; deleted, it stays deleted
+local function AquaticOutfits()
+	local found = {}
+	for _, outfits in pairs(O.Settings.Outfits) do
+		for _, outfit in ipairs(outfits) do
+			if outfit.ScriptID == "Aquatic" then table.insert(found, outfit) end
+		end
+	end
+	return found
+end
+Check(O:FindOutfitByName(O.cDruidAquaticForm), "a new druid gets Druid: Aquatic Form on the list")
+for _, outfit in ipairs(AquaticOutfits()) do O:DeleteOutfit(outfit) end
+local catClass = O:FindOutfitByName(O.cDruidCatForm)
+Check(catClass, "a new druid gets Druid: Cat Form on the list")
+if catClass then O:DeleteOutfit(catClass) end
+O.Settings.ClassOutfitsAdded = nil -- saved by a version before 1.13.0
+O:CheckDatabase()
+local made = AquaticOutfits()
+Check(not O:FindOutfitByName(O.cDruidCatForm), "but a form outfit they deleted before doesn't come back")
+Check(#made == 1 and made[1]:GetName() == O.cDruidAquaticForm, "an older druid gets Druid: Aquatic Form after updating (" .. #made .. " made)")
+O:DeleteOutfit(made[1])
+O:CheckDatabase()
+Check(#AquaticOutfits() == 0, "a deleted Druid: Aquatic Form doesn't come back")
+
 for _, message in ipairs(W.errors) do Check(false, "Lua error: " .. message:sub(1, 300)) end
 return failures

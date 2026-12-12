@@ -312,6 +312,9 @@ Outfitter.BuiltinEvents = {
 	["TRAVEL_FORM"] = true,
 	["NOT_TRAVEL_FORM"] = true,
 
+	["AQUATIC_FORM"] = true,
+	["NOT_AQUATIC_FORM"] = true,
+
 	-- Special handling later
 	--["SWIFT_FLIGHT_FORM"] = true,
 	--["NOT_SWIFT_FLIGHT_FORM"] = true,
@@ -735,6 +738,7 @@ Outfitter.cSpecialIDEvents =
 	Bear = {Equip = "BEAR_FORM", Unequip = "NOT_BEAR_FORM"},
 	Cat = {Equip = "CAT_FORM", Unequip = "NOT_CAT_FORM"},
 	Travel = {Equip = "TRAVEL_FORM", Unequip = "NOT_TRAVEL_FORM"},
+	Aquatic = {Equip = "AQUATIC_FORM", Unequip = "NOT_AQUATIC_FORM"},
 	--Flight = {Equip = "SWIFT_FLIGHT_FORM", Unequip = "NOT_SWIFT_FLIGHT_FORM"}, -- Classic Wrath only
 	Moonkin = {Equip = "MOONKIN_FORM", Unequip = "NOT_MOONKIN_FORM"},
 	Tree = {Equip = "TREE_FORM", Unequip = "NOT_TREE_FORM"},
@@ -796,6 +800,7 @@ Outfitter.cClassSpecialOutfits =
 		{Name = Outfitter.cDruidBearForm, ScriptID = "Bear"},
 		{Name = Outfitter.cDruidCatForm, ScriptID = "Cat"},
 		{Name = Outfitter.cDruidTravelForm, ScriptID = "Travel"},
+		{Name = Outfitter.cDruidAquaticForm, ScriptID = "Aquatic"},
 		--{Name = Outfitter.cDruidSwiftFlightForm, ScriptID = "Flight"}, -- Wrath only
 		{Name = Outfitter.cDruidMoonkinForm, ScriptID = "Moonkin"},
 		{Name = Outfitter.cDruidTreeOfLifeForm, ScriptID = "Tree"},
@@ -962,6 +967,7 @@ Outfitter.cShapeshiftIDInfo = {
 	[9634] = {ID = "Bear", MaybeInCombat = true},
 	[768] = {ID = "Cat"},
 	[783] = {ID = "Travel"},
+	[1066] = {ID = "Aquatic"},
 	[24858] = {ID = "Moonkin"},  -- Wrath
 	[197625] = {ID = "Moonkin"}, -- Retail
 	CasterForm = {ID = "Caster"}, -- this is a psuedo-form which is active when no other druid form is
@@ -1009,6 +1015,28 @@ end
 for vIndex, vSlotName in ipairs(Outfitter.cSlotNames) do
 	Outfitter.cSlotOrder[vSlotName] = vIndex
 end
+-- Forever: whether Chonky Character Sheet (which widens the character window)
+-- is loaded
+function Outfitter:ChonkyLoaded()
+	return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("ChonkyCharacterSheet") and true or false
+end
+
+-- Forever: open the Outfitter window to the right of the character window's
+-- tabs, or of Chonky Character Sheet's wider window (it covered Outfitter's)
+function Outfitter:AnchorOutfitterFrame()
+	local vChonkyBg = self:ChonkyLoaded() and _G["CharacterFrameBg"]
+	if vChonkyBg and vChonkyBg:IsVisible() then
+		OutfitterFrame:ClearAllPoints()
+		OutfitterFrame:SetPoint("TOPLEFT", vChonkyBg, "TOPRIGHT", 2, 0)
+		return
+	end
+	local vModeTab = _G["CharacterFrameModeTab1"]
+	if vModeTab then
+		OutfitterFrame:ClearAllPoints()
+		OutfitterFrame:SetPoint("TOPLEFT", vModeTab, "TOPRIGHT", 2, 0)
+	end
+end
+
 function Outfitter:OutfitterButtonAdjust()
 	-- Forever's character window has a collapsible stats pane and a column of
 	-- tabs down its right edge. Put the button beside the pane's collapse arrow
@@ -1019,10 +1047,10 @@ function Outfitter:OutfitterButtonAdjust()
 			OutfitterButton:ClearAllPoints()
 			OutfitterButton:SetPoint("RIGHT", vToggleButton, "LEFT", 2, 0)
 		end
-		local vModeTab = _G["CharacterFrameModeTab1"]
-		if vModeTab then
-			OutfitterFrame:ClearAllPoints()
-			OutfitterFrame:SetPoint("TOPLEFT", vModeTab, "TOPRIGHT", 2, 0)
+		self:AnchorOutfitterFrame()
+		if not self.AnchorHooked then
+			self.AnchorHooked = true
+			OutfitterFrame:HookScript("OnShow", function () Outfitter:AnchorOutfitterFrame() end)
 		end
 		self:CreateSidebarTab()
 		self:UpdateSidebarTab()
@@ -3383,6 +3411,23 @@ function Outfitter:UpdateSlotEnables(pOutfit, pInventoryCache)
 			vCheckbox:GetCheckedTexture():Show() -- Grabbed from retail (not sure if it's needed)
 			vCheckbox:SetChecked(true)
 		end
+	end
+
+	-- Forever: Chonky Character Sheet draws its slot rows at HIGH strata, over
+	-- the slot checkboxes. Lift them (and All / None) above it.
+	if self:ChonkyLoaded() then
+		for _, vInventorySlot in ipairs(self.cSlotNames) do
+			self:RaiseAboveChonky(_G["OutfitterEnable"..vInventorySlot])
+		end
+		self:RaiseAboveChonky(_G["OutfitterEnableAll"])
+		self:RaiseAboveChonky(_G["OutfitterEnableNone"])
+	end
+end
+
+function Outfitter:RaiseAboveChonky(pFrame)
+	if pFrame then
+		pFrame:SetFrameStrata("DIALOG")
+		pFrame:SetFrameLevel(50)
 	end
 end
 
@@ -6190,6 +6235,50 @@ function Outfitter:InitializeTalentTreeOutfits() --miv
 	end
 end
 
+-- Class outfits added after the first version; the others were made when a
+-- character first ran Outfitter (issue #22: Aquatic Form)
+Outfitter.cNewClassOutfits = {Aquatic = true}
+
+-- Makes each new class outfit once per character, so one the player deletes
+-- stays deleted. Settings.ClassOutfitsAdded remembers which were made
+function Outfitter:AddNewClassOutfits()
+	local vOutfits = self.cClassSpecialOutfits[self.PlayerClass]
+	if not vOutfits then
+		return
+	end
+
+	local vAdded = self.Settings.ClassOutfitsAdded
+	if not vAdded then
+		vAdded = {}
+		self.Settings.ClassOutfitsAdded = vAdded
+		for _, vOutfitInfo in ipairs(vOutfits) do
+			if not self.cNewClassOutfits[vOutfitInfo.ScriptID] then
+				vAdded[vOutfitInfo.ScriptID] = true
+			end
+		end
+	end
+
+	for _, vOutfitInfo in ipairs(vOutfits) do
+		if not vAdded[vOutfitInfo.ScriptID] then
+			vAdded[vOutfitInfo.ScriptID] = true
+			if not self:HasOutfitWithScriptID(vOutfitInfo.ScriptID) then
+				self:CreateEmptySpecialOccasionOutfit(vOutfitInfo.ScriptID, vOutfitInfo.Name)
+			end
+		end
+	end
+end
+
+function Outfitter:HasOutfitWithScriptID(pScriptID)
+	for _, vOutfits in pairs(self.Settings.Outfits) do
+		for _, vOutfit in ipairs(vOutfits) do
+			if vOutfit.ScriptID == pScriptID then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function Outfitter:InitializeClassOutfits()
 	local vOutfits = self.cClassSpecialOutfits[Outfitter.PlayerClass]
 
@@ -7389,6 +7478,10 @@ function Outfitter:CheckDatabase()
 		end
 		self.Settings.Version = 22
 	end
+
+	-- Class outfits added in a later version (Aquatic Form, 1.13.0) go on the
+	-- outfit list of characters made before it
+	self:AddNewClassOutfits()
 
 	-- Repair missing settings
 
