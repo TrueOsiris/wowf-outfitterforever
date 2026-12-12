@@ -943,12 +943,19 @@ function Outfitter:UpdateEquippedItems()
 	-- TODO: A weapons only outfit should be able to be swapped - at least in Vanilla/Wrath
 	-- Forever: weapons wait too. EquipCursorItem is protected in combat, like
 	-- PickupInventoryItem, so the game blocks the addon's call (ADDON_ACTION_BLOCKED)
-	if self.InCombat or self.MaybeInCombat then
+	if self.InCombat or self.MaybeInCombat or InCombatLockdown() then
 		self.EquippedNeedsUpdate = true
-		self.EquipmentFollowUp = nil -- Forever: the rest waits for the end of combat
+		self.EquipmentFollowUp = nil -- Forever: deferred moves wait for the end of combat too
 		self.MaybeInCombat = false
 		self:ScheduleEquipmentUpdate()
 		return
+	end
+
+	-- Forever: slots still waiting for the post-combat check are checked after this pass instead
+	local vPendingSlots = self.PostCombatEquipmentSlots
+	if vPendingSlots then
+		self.SchedulerLib:UnscheduleTask(self.VerifyPostCombatEquipment, self)
+		self.PostCombatEquipmentSlots = nil
 	end
 
 	-- Equip it
@@ -980,6 +987,28 @@ function Outfitter:UpdateEquippedItems()
 		self.EquipmentFollowUp = nil
 	end
 
+	-- Forever: after combat the client can drop a swap without an error, so the slots this
+	-- pass changed are checked a moment later and tried again (at most twice). The slots of
+	-- earlier passes of the same switch (deferred moves) are checked along with them.
+	if self.PostCombatEquipmentRetries and self.PostCombatEquipmentRetries < 2
+	and (#vEquipmentChangeList > 0 or vPendingSlots or self.EquipmentFollowUp) then
+		local vSlots = {}
+		for vSlotName in pairs(vPendingSlots or {}) do
+			vSlots[vSlotName] = vCompiledOutfit:GetItem(vSlotName)
+		end
+		for _, vChange in ipairs(vEquipmentChangeList) do
+			if vChange.SlotName then
+				vSlots[vChange.SlotName] = vCompiledOutfit:GetItem(vChange.SlotName)
+			end
+		end
+		if next(vSlots) then
+			self.PostCombatEquipmentSlots = vSlots
+			self.SchedulerLib:RescheduleTask(0.5, self.VerifyPostCombatEquipment, self)
+		end
+	else
+		self.PostCombatEquipmentRetries = nil
+	end
+
 	-- Update the outfit we're expecting to see on the player
 
 	local vItems = vCompiledOutfit:GetItems()
@@ -995,6 +1024,39 @@ function Outfitter:UpdateEquippedItems()
 	self.MaybeInCombat = false
 
 	self:ScheduleEquipmentUpdate()
+end
+
+function Outfitter:VerifyPostCombatEquipment()
+	local vSlots = self.PostCombatEquipmentSlots
+	-- Forever: a pass is coming, which checks these slots after it
+	if not vSlots or self.EquippedNeedsUpdate then return end
+
+	-- Forever: moves still waiting for the server aren't failures yet
+	if self:EquipmentIsLocked()
+	and GetTime() - self.LastEquipmentUpdateTime < self.cMaxEquipmentLockWait then
+		self.SchedulerLib:RescheduleTask(0.2, self.VerifyPostCombatEquipment, self)
+		return
+	end
+
+	self.PostCombatEquipmentSlots = nil
+
+	if self.Suspended or self.InCombat or InCombatLockdown() then
+		self.EquippedNeedsUpdate = true
+		if not self.Suspended then self:ScheduleEquipmentUpdate() end
+		return
+	end
+
+	self:FlushInventoryCache()
+	local vInventoryCache = self:GetInventoryCache()
+	for vSlot, vItem in pairs(vSlots) do
+		if not vInventoryCache:InventorySlotContainsItem(vSlot, vItem) then
+			self.PostCombatEquipmentRetries = self.PostCombatEquipmentRetries + 1
+			self.EquippedNeedsUpdate = true
+			self:ScheduleEquipmentUpdate()
+			return
+		end
+	end
+	self.PostCombatEquipmentRetries = nil
 end
 
 function Outfitter:DebugOutfitTable(pOutfit, pPrefix)

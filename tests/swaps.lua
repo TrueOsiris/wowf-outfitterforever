@@ -153,4 +153,38 @@ Scenario("one-handers, the off-hand moves to the main hand", { "MainHandSlot", "
 Scenario("one-handers, swapped", { "MainHandSlot", "SecondaryHandSlot" },
 	{ MainHandSlot = M1, SecondaryHandSlot = M2 }, { MainHandSlot = M2, SecondaryHandSlot = M1 })
 
+-- A switch picked in combat, with a ring moving to the other slot, goes on when combat ends
+-- (in two passes, see deferSlotMoves), and the last pass's swap, dropped silently by the game,
+-- is tried again
+for _, serverDelay in ipairs({ 0, 0.25 }) do
+	tag = " in combat, a dropped swap" .. (serverDelay > 0 and ", moves wait for the server" or ", moves at once")
+	local W, O = Session(serverDelay)
+	local first = MakeOutfit(W, O, "First", { Finger0Slot = L, Finger1Slot = R })
+	local second = MakeOutfit(W, O, "Second", { Finger0Slot = R, Finger1Slot = S })
+	O:WearOutfit(first)
+	for _ = 1, 60 do W.Tick(0.1) end
+	W.combat = true
+	W.Fire("PLAYER_REGEN_DISABLED")
+	O:WearOutfit(second)
+	for _ = 1, 30 do W.Tick(0.1) end
+	Check(W.equipped[11] == L and W.equipped[12] == R, "nothing changes in combat (" .. Describe(W) .. ")")
+	local equip, dropped = W.Fakes.EquipCursorItem, false
+	W.Fakes.EquipCursorItem = function(slot)
+		if slot == 11 and not dropped then
+			dropped = true
+			return
+		end
+		return equip(slot)
+	end
+	W.combat = false
+	W.Fire("PLAYER_REGEN_ENABLED")
+	for _ = 1, 100 do W.Tick(0.1) end
+	W.Fakes.EquipCursorItem = equip
+	Check(dropped, "the ring's move to the first slot (the last pass) was dropped")
+	Check(W.equipped[11] == R and W.equipped[12] == S, "the outfit's rings are on (" .. Describe(W) .. ")")
+	Check(O.OutfitStack:GetTemporaryOutfit() == nil, "nothing is taken for gear put on by hand (stack: " .. Stack(O) .. ")")
+	for _, message in ipairs(W.errors) do Check(false, "Lua error: " .. tostring(message)) end
+end
+tag = ""
+
 return failures

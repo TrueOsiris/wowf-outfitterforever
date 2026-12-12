@@ -4,6 +4,9 @@
 
 - **New:** gear in the default bags shows a small icon for each outfit that uses it. Turn the icons on or off under Options > Quick access.
 - **Changed:** the outfit bar's settings panel now has a close button.
+- **Changed:** weapons no longer try to swap during combat. The game blocks addons from equipping anything in a fight, weapons included, so each attempt only produced "action blocked" errors. An outfit picked in combat now goes on completely as soon as combat ends, and a weapons-only outfit shows the pocket watch too. Thanks Rambomst (upstream PR #20).
+- **Fixed:** switching between outfits that move a ring, trinket or one-hander to the other slot of its pair could leave one of the outfit's items in your bags (about one switch in two) and put on a temporary outfit. Thanks Rambomst (upstream PR #12).
+- **Fixed:** after combat, a swap the game silently dropped (for example the Riding trinket after dismounting in a fight) stayed wrong while the rest of the outfit came back. Swaps made after combat are now checked and tried again, up to twice. Thanks Rambomst (upstream PR #24).
 - **Fixed:** Riding outfits are rechecked after loading screens, zone changes and combat, so riding gear is removed after a missed dismount. When "Don't equip in dungeons" is enabled, entering a dungeon or raid also removes the outfit, including after combat if the script was disabled during combat. A riding dismount delay no longer holds the gear on in a dungeon.
 
 ## 1.13.2
