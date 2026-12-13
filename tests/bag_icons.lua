@@ -74,10 +74,11 @@ Check(switch.label:GetText() == O.cLookBagIcons, "the switch identifies the bag 
 switch:Click()
 Check(O.Settings.Options.DisableBagIcons == true and not switch:IsOn(), "turning the switch off saves the setting")
 Check(not Shown(1) and not Shown(2), "turning it off immediately hides icons in an open bag")
-local getBagItemInfo, reads = O.GetBagItemInfo, 0
-O.GetBagItemInfo = function(...) reads = reads + 1 return getBagItemInfo(...) end
+local fakeContainer = W.Fakes.C_Container
+local getContainerItemLink, reads = fakeContainer.GetContainerItemLink, 0
+fakeContainer.GetContainerItemLink = function(...) reads = reads + 1 return getContainerItemLink(...) end
 bag:UpdateItems()
-O.GetBagItemInfo = getBagItemInfo
+fakeContainer.GetContainerItemLink = getContainerItemLink
 Check(reads == 0 and not Shown(1), "redrawing while disabled neither reads items nor restores icons")
 bag:Hide()
 switch:Click()
@@ -107,10 +108,59 @@ Check(button.OutfitterSetIcons[2]:GetTexture() == 555, "changing a set icon refr
 local firstItem = first:GetItem("HeadSlot")
 local originalSubCode = firstItem.SubCode
 firstItem.SubCode = (originalSubCode or 0) + 1
+O:DispatchOutfitEvent("EDIT_OUTFIT", first:GetName(), first)
 bag:UpdateItems()
 Check(button.OutfitterSetIcons[1]:GetTexture() == 555 and not Shown(4),
 	"redraw distinguishes variants of the same item ID")
 firstItem.SubCode = originalSubCode
+O:DispatchOutfitEvent("EDIT_OUTFIT", first:GetName(), first)
+W.Tick(0.2)
+Check(Shown(4) and button.OutfitterSetIcons[1]:GetTexture() == 111, "editing the outfit back restores its icon")
+
+-- Redraws come often, so outfits are only checked again when something changed
+local usesItem, checks = O._OutfitMethods.OutfitUsesItem, 0
+O._OutfitMethods.OutfitUsesItem = function(...) checks = checks + 1 return usesItem(...) end
+bag:UpdateItems()
+Check(checks == 0 and Shown(4), "a redraw with nothing changed checks no outfits and keeps the icons")
+W.Fire("GET_ITEM_INFO_RECEIVED", 99999, true)
+W.Tick(0.2)
+Check(checks == 0 and Shown(4), "another addon's item data arriving checks no outfits")
+O:DispatchOutfitEvent("EDIT_OUTFIT", first:GetName(), first)
+W.Tick(0.2)
+Check(checks > 0 and Shown(4), "editing an outfit checks the bag items again")
+O._OutfitMethods.OutfitUsesItem = usesItem
+
+-- An item the game hasn't sent yet gets its icons once its data arrives
+local lostHat = O:GetItemInfoFromLink(W.ItemLink(1019))
+local hatOutfit = O:NewEmptyOutfit("Bag icon hat")
+hatOutfit:AddItem("HeadSlot", lostHat)
+hatOutfit:SetIcon(999)
+O:AddOutfit(hatOutfit)
+W.Tick(0.2)
+local itemInfo = W.Fakes.C_Item.GetItemInfo
+W.Fakes.C_Item.GetItemInfo = function(item, ...)
+	if W.ItemIDFromLink(item) == 1019 then return nil end
+	return itemInfo(item, ...)
+end
+local hatButton = bag.Items[2]
+W.bags[0][2] = { id = 1019, count = 1 }
+W.Fire("BAG_UPDATE", 0)
+W.Fire("BAG_UPDATE_DELAYED")
+W.Tick(0.5)
+local function HatShown()
+	local icon = hatButton.OutfitterSetIcons and hatButton.OutfitterSetIcons[1]
+	return icon and icon:IsShown() and icon:GetTexture() == 999
+end
+Check(not HatShown(), "an item without data has no icons yet")
+W.Fakes.C_Item.GetItemInfo = itemInfo
+W.Fire("GET_ITEM_INFO_RECEIVED", 1019, true)
+W.Tick(0.2)
+Check(HatShown(), "the icons appear when the item's data arrives")
+O:DeleteOutfit(hatOutfit)
+W.bags[0][2] = { id = 1016, count = 1 }
+W.Fire("BAG_UPDATE", 0)
+W.Tick(0.5)
+Check(not HatShown(), "the bag slot's next item doesn't keep the hat's icon")
 
 local category = O:FindOutfit(first)
 local server = setmetatable({
