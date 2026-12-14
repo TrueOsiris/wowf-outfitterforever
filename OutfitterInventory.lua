@@ -828,6 +828,7 @@ end
 function Outfitter:GetInventoryCache()
 	if not self.InventoryCache then
 		self.InventoryCache = self:New(self._InventoryCache)
+		self.EventLib:RegisterEvent("GET_ITEM_INFO_RECEIVED", self.InventoryCache.ItemInfoReceived, self.InventoryCache)
 
 		if self.Debug.InventoryCache then
 			self:DebugTable(self.InventoryCache, "InventoryCache")
@@ -849,22 +850,42 @@ end
 Outfitter._InventoryCache = {}
 ----------------------------------------
 
+local itemInfoCodeFields = {"Code", "JewelCode1", "JewelCode2", "JewelCode3", "JewelCode4"}
+
 function Outfitter._InventoryCache:Construct()
 	self.ItemsByCode = {}
 	self.ItemsBySlot = {}
+	self.ItemInfoIDs = {}
 	self.InventoryItems = nil
 	self.BagItems = {}
 	self.NeedsUpdate = true
 
 	self.FirstBagIndex = 0
 	self.NumBags = 0
+end
 
-	Outfitter.EventLib:RegisterEvent("GET_ITEM_INFO_RECEIVED", self.Flush, self)
+function Outfitter._InventoryCache:ItemInfoReceived(pEvent, pItemID, pSuccess)
+	if pSuccess ~= false and self.ItemInfoIDs[pItemID] then
+		self:Flush()
+	end
+end
+
+function Outfitter._InventoryCache:TrackItemInfo(pItem)
+	if not pItem then return end
+
+	-- Include unread items and socketed gems, not just equippable cache entries.
+	for _, vField in ipairs(itemInfoCodeFields) do
+		local vCode = pItem[vField]
+		if vCode and vCode ~= 0 then
+			self.ItemInfoIDs[vCode] = true
+		end
+	end
 end
 
 function Outfitter._InventoryCache:Flush()
 	wipe(self.ItemsByCode)
 	wipe(self.ItemsBySlot)
+	wipe(self.ItemInfoIDs)
 	self.InventoryItems = nil
 	wipe(self.BagItems)
 	self.NeedsUpdate = true
@@ -902,6 +923,7 @@ function Outfitter._InventoryCache:Synchronize()
 
 		for _, vInventorySlot in ipairs(Outfitter.cSlotNames) do
 			local vItemInfo = Outfitter:GetInventoryItemInfo(vInventorySlot)
+			self:TrackItemInfo(vItemInfo)
 
 			if vItemInfo
 			and vItemInfo.ItemSlotName
@@ -924,6 +946,7 @@ function Outfitter._InventoryCache:Synchronize()
 			if vNumBagSlots > 0 then
 				for vBagSlotIndex = 1, vNumBagSlots do
 					local vItemInfo = Outfitter:GetBagItemInfo(vBagIndex, vBagSlotIndex)
+					self:TrackItemInfo(vItemInfo)
 
 					if vItemInfo
 					and vItemInfo.Code ~= 0

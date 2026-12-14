@@ -281,6 +281,7 @@ Outfitter.cDragonFlightCompatiblity = "People that REALLY want to see this addon
 
 Outfitter.cOpenOutfitter = "Open Outfitter Forever"
 Outfitter.cOpenCharacterWindow = "Open your character window (%s) and Outfitter Forever will open with it. On WoW: Forever an addon can't open that window for you."
+Outfitter.cActionBlocked = "The game blocked an action by Outfitter Forever: %s. Please report this at github.com/severd8/outfitterforever/issues"
 
 Outfitter.cKeyBinding = "Key Binding"
 

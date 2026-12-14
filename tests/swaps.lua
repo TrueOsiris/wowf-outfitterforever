@@ -96,6 +96,7 @@ local function Scenario(name, slots, first, second)
 			local outfits = { MakeOutfit(W, O, "First", first), MakeOutfit(W, O, "Second", second) }
 			local saved = { Codes(outfits[1]), Codes(outfits[2]) }
 			local wants = { first, second }
+			local itemInfoHandlers = #O.EventLib.Events.GET_ITEM_INFO_RECEIVED.Handlers
 			local ok = true
 			for round = 1, 6 do
 				local index = round % 2 == 1 and 2 or 1
@@ -129,6 +130,9 @@ local function Scenario(name, slots, first, second)
 				W.errors = {}
 				if not ok then break end -- the first wrong switch is the one that tells
 			end
+			local handlersAfter = #O.EventLib.Events.GET_ITEM_INFO_RECEIVED.Handlers
+			Check(handlersAfter == itemInfoHandlers,
+				string.format("six switches don't leak item-data listeners (before %d, after %d)", itemInfoHandlers, handlersAfter))
 		end
 	end
 	tag = ""

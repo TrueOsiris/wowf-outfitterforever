@@ -12,7 +12,7 @@ end
 
 -- The strings the port added (or, for the tab, changed from upstream's "Outfitter")
 local KEYS = { "cOutfitBarShowKeysLabel", "cCopyFrom", "cCopyFromTitle", "cCopyFromCopy", "cCopyFromNone", "cCopyFromSaved", "cOutfitterTabTitle", "cLookOutfitScripts", "cLookOutfitScriptsDescription", "cLookTooltips",
-	"cLookQuickAccess", "cOpenCharacterWindow", "cMoveUp", "cMoveDown", "cSortByName", "cSidebarTab",
+	"cLookQuickAccess", "cOpenCharacterWindow", "cActionBlocked", "cMoveUp", "cMoveDown", "cSortByName", "cSidebarTab",
 	"cSidebarTabOnDescription", "cSidebarTabOffDescription", "cSidebarTabTip", "cCombatWait", "cLookAutomation",
 	"cLookHotkeyMessagesDescription", "cLookTooltipInfoDescription", "cLookItemComparisons", "cLookItemComparisonsDescription",
 	"cLookMinimapButtonDescription", "cLookOutfitBarDescription", "cLookBarSettings", "cLookBarSettingsDescription",

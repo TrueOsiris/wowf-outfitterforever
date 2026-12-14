@@ -485,6 +485,7 @@ if GetLocale() == "zhCN" then
 	Outfitter.cLookOutfitStatChanges = "套装物品的属性变化"
 	Outfitter.cLookOutfitStatChangesDescription = "物品比较中的套装物品也会像你身上的物品一样显示 +/- 属性变化。需要开启“物品比较中的套装”。"
 	Outfitter.cOpenCharacterWindow = "打开你的角色窗口（%s），Outfitter Forever 会随之打开。在 WoW: Forever 中，插件无法替你打开该窗口。"
+	Outfitter.cActionBlocked = "游戏阻止了 Outfitter Forever 的一个操作：%s。请在 github.com/severd8/outfitterforever/issues 报告此问题"
 	Outfitter.cMoveUp = "上移"
 	Outfitter.cMoveDown = "下移"
 	Outfitter.cSortByName = "按名称排序此列表"

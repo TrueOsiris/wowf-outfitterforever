@@ -9663,3 +9663,27 @@ function Outfitter:GetLinkFromTooltip(vTooltip)
 	end
 	return nil -- nothing found at all
 end
+
+-- Forever: the game's "has been blocked from an action" popup doesn't say what
+-- was blocked (issue #27). Name it in chat, once per function, so players can
+-- report it without a taint log.
+Outfitter.BlockedActionsReported = {}
+
+function Outfitter:ActionBlocked(pEvent, pAddonName, pFunction)
+	if type(pAddonName) ~= "string" or pAddonName:lower() ~= tostring(self.AddonName):lower() then
+		return
+	end
+	local vFunction = tostring(pFunction or "?")
+	if self.BlockedActionsReported[vFunction] then
+		return
+	end
+	self.BlockedActionsReported[vFunction] = true
+	self:ErrorMessage(self.cActionBlocked, vFunction)
+end
+
+Outfitter.ActionBlockedFrame = CreateFrame("Frame")
+Outfitter.ActionBlockedFrame:RegisterEvent("ADDON_ACTION_BLOCKED")
+Outfitter.ActionBlockedFrame:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+Outfitter.ActionBlockedFrame:SetScript("OnEvent", function (_, pEvent, ...)
+	Outfitter:ActionBlocked(pEvent, ...)
+end)

@@ -346,6 +346,7 @@ if GetLocale() == "deDE" then
 	Outfitter.cLookOutfitStatChanges = "Werteänderungen für Outfit-Gegenstände"
 	Outfitter.cLookOutfitStatChangesDescription = "Die Gegenstände deiner Outfits im Gegenstandsvergleich zeigen auch die +/- Werteänderungen, wie der Gegenstand, den du trägst. Benötigt „Outfits im Gegenstandsvergleich“."
 	Outfitter.cOpenCharacterWindow = "Öffne dein Charakterfenster (%s), dann öffnet sich Outfitter Forever mit. In WoW: Forever kann ein Addon dieses Fenster nicht für dich öffnen."
+	Outfitter.cActionBlocked = "Das Spiel hat eine Aktion von Outfitter Forever blockiert: %s. Bitte melde das auf github.com/severd8/outfitterforever/issues"
 	Outfitter.cMoveUp = "Nach oben"
 	Outfitter.cMoveDown = "Nach unten"
 	Outfitter.cSortByName = "Liste nach Namen sortieren"

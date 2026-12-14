@@ -18,6 +18,7 @@ Addon.SchedulerLib =
 
 Addon.SchedulerLib.EventFrame.SchedulerLib = Addon.SchedulerLib
 Addon.SchedulerLib.EventFrame:SetScript("OnUpdate", function (self, elapsed) self.SchedulerLib:OnUpdate(elapsed) end)
+Addon.SchedulerLib.EventFrame:Hide()
 
 function Addon.SchedulerLib:ScheduleTask(pDelay, pFunction, pParam, pTaskName)
 	if type(pFunction) ~= "function" then
@@ -166,6 +167,13 @@ function Addon.SchedulerLib:OnUpdate(pElapsed)
 	
 	if self.OnUpdateRunning then
 		-- self:TestMessage("OnUpdate already running")
+		return
+	end
+
+	-- Most frames fall between deadlines; don't walk the queue or enter pcall.
+	local vNextTask = self.Tasks[1]
+	if not self.NeedSorted
+	and (not vNextTask or vNextTask.Time > GetTime()) then
 		return
 	end
 	

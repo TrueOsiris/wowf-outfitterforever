@@ -83,6 +83,60 @@ Check(env.Outfitter.cInvTypeToSlotName.INVTYPE_RELIC.SlotName == "RangedSlot", "
 local O = env.Outfitter
 
 ----------------------------------------
+Step("unrelated item data doesn't rebuild the gear cache")
+do
+	local cache = O:GetInventoryCache()
+	local reads = 0
+	local getBagItemInfo = O.GetBagItemInfo
+	O.GetBagItemInfo = function(self, ...)
+		reads = reads + 1
+		return getBagItemInfo(self, ...)
+	end
+	for index = 1, 20 do
+		W.Fire("GET_ITEM_INFO_RECEIVED", 50000 + index, true)
+		O:GetInventoryCache()
+	end
+	Check(reads == 0, "20 unrelated item responses cause no bag item rescans (got " .. reads .. ")")
+
+	W.Fire("GET_ITEM_INFO_RECEIVED", 1002, false)
+	O:GetInventoryCache()
+	Check(reads == 0, "a failed response doesn't discard cached gear")
+	W.Fire("GET_ITEM_INFO_RECEIVED", 1002, true)
+	O:GetInventoryCache()
+	Check(reads > 0, "new data for carried gear still refreshes the cache")
+	O.GetBagItemInfo = getBagItemInfo
+
+	local getItemInfo = env.C_Item.GetItemInfo
+	local loaded = false
+	W.Fakes.C_Item.GetItemInfo = function(item)
+		if W.ItemIDFromLink(item) == 1019 and not loaded then return nil end
+		return getItemInfo(item)
+	end
+	W.bags[0][9] = { id = 1019, count = 1 }
+	O:FlushInventoryCache()
+	cache = O:GetInventoryCache()
+	Check(not cache.ItemsByCode[1019], "gear without item data isn't cached as equippable")
+	loaded = true
+	W.Fire("GET_ITEM_INFO_RECEIVED", 1019, true)
+	Check(O:GetInventoryCache().ItemsByCode[1019] ~= nil, "uncached carried gear is picked up when its data arrives")
+	W.Fakes.C_Item.GetItemInfo = getItemInfo
+	W.bags[0][9] = nil
+
+	O.GetBagItemInfo = function(self, ...)
+		local item = getBagItemInfo(self, ...)
+		if item and item.Code == 1002 then item.JewelCode1 = 50001 end
+		return item
+	end
+	O:FlushInventoryCache()
+	cache = O:GetInventoryCache()
+	W.Fire("GET_ITEM_INFO_RECEIVED", 50001, true)
+	Check(cache.NeedsUpdate, "socketed gem data also invalidates cached gear")
+	O.GetBagItemInfo = getBagItemInfo
+	O:FlushInventoryCache()
+	O:GetInventoryCache()
+end
+
+----------------------------------------
 Step("the button and window sit beside Forever's character window")
 local function AnchoredTo(frame, target)
 	for _, point in ipairs(frame.__points) do
@@ -3146,6 +3200,60 @@ do
 
 	for _, name in ipairs({ "OFSecretTipTextLeft1", "OFSecretTipTextLeft2", "OFSecretTip2TextLeft1" }) do env[name] = nil end
 end
+----------------------------------------
+Step("a blocked action names the function in chat (issue #27)")
+do
+	local function Reported(name)
+		local count = 0
+		for _, message in ipairs(W.printed) do
+			if message:find(name, 1, true) then count = count + 1 end
+		end
+		return count
+	end
+	W.Fire("ADDON_ACTION_FORBIDDEN", W.addonName, "OFTestProtected()")
+	W.Fire("ADDON_ACTION_BLOCKED", W.addonName, "OFTestProtected()")
+	W.Fire("ADDON_ACTION_FORBIDDEN", "SomeOtherAddon", "OFOtherProtected()")
+	Check(Reported("OFTestProtected()") == 1, "Outfitter's blocked function is named in chat once")
+	Check(Reported("OFOtherProtected()") == 0, "another addon's blocked action isn't reported")
+end
+----------------------------------------
+Step("the scheduler skips frames before its next task is due")
+do
+	local addon = {}
+	local now = W.time
+	local loader = assert(loadfile("Libraries/MC2SchedulerLib/MC2SchedulerLib.lua"))
+	setfenv(loader, setmetatable({ GetTime = function() return now end }, { __index = env }))
+	loader(W.addonName, addon)
+	local scheduler = addon.SchedulerLib
+	Check(not scheduler.EventFrame:IsShown(), "an empty scheduler starts asleep")
+	local passes, calls = 0, 0
+	local onUpdate2 = scheduler.OnUpdate2
+	scheduler.OnUpdate2 = function(self, ...)
+		passes = passes + 1
+		return onUpdate2(self, ...)
+	end
+	local task = function() calls = calls + 1 end
+	scheduler:ScheduleTask(60, task)
+	scheduler:OnUpdate(0)
+	local initialPasses = passes
+	for index = 1, 600 do
+		now = now + 1 / 60
+		scheduler:OnUpdate(1 / 60)
+	end
+	Check(passes == initialPasses, "600 frames with no due tasks cause no task-processing passes")
+	Check(calls == 0, "a future task doesn't run early")
+	scheduler:SetTaskDelay(0, task)
+	scheduler:OnUpdate(0)
+	Check(calls == 1, "moving a deadline earlier runs the task without waiting for the old deadline")
+	Check(not scheduler.EventFrame:IsShown(), "the scheduler sleeps after its last task")
+
+	local repeatTask = function() calls = calls + 1 end
+	scheduler:ScheduleRepeatingTask(0, repeatTask)
+	for index = 1, 3 do scheduler:OnUpdate(0) end
+	Check(calls == 4, "zero-interval work still runs once per frame")
+	scheduler:UnscheduleTask(repeatTask)
+end
+
 ----------------------------------------
 Step("a scheduled task that errors doesn't stop the others")
 -- One error left the scheduler marked as running, so nothing scheduled ran

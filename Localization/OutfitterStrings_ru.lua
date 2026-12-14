@@ -477,6 +477,7 @@ if GetLocale() == "ruRU" then
 	Outfitter.cLookOutfitStatChanges = "Изменения характеристик для предметов комплектов"
 	Outfitter.cLookOutfitStatChangesDescription = "Предметы ваших комплектов при сравнении тоже показывают изменения характеристик +/-, как надетый предмет. Нужен параметр «Комплекты в сравнении»."
 	Outfitter.cOpenCharacterWindow = "Откройте окно персонажа (%s), и Outfitter Forever откроется вместе с ним. В WoW: Forever аддон не может открыть это окно за вас."
+	Outfitter.cActionBlocked = "Игра заблокировала действие Outfitter Forever: %s. Пожалуйста, сообщите об этом на github.com/severd8/outfitterforever/issues"
 	Outfitter.cMoveUp = "Переместить вверх"
 	Outfitter.cMoveDown = "Переместить вниз"
 	Outfitter.cSortByName = "Сортировать список по имени"

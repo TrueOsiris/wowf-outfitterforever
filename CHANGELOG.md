@@ -2,7 +2,9 @@
 
 ## Unreleased
 
+- **Performance:** equipment swaps no longer accumulate item-data listeners over the session, and unrelated item-data responses no longer wipe and rebuild the gear cache. The task scheduler also skips its queue-processing work between deadlines, without slowing outfit switches.
 - **New:** gear in the default bags shows a small icon for each outfit that uses it. Turn the icons on or off under Options > Quick access.
+- **New:** when the game blocks an action by Outfitter ("has been blocked from an action"), chat now names the blocked function, once per session, so it can be reported without a taint log (issue #27).
 - **Changed:** the outfit bar's settings panel now has a close button.
 - **Changed:** weapons no longer try to swap during combat. The game blocks addons from equipping anything in a fight, weapons included, so each attempt only produced "action blocked" errors. An outfit picked in combat now goes on completely as soon as combat ends, and a weapons-only outfit shows the pocket watch too. Thanks Rambomst (upstream PR #20).
 - **Fixed:** switching between outfits that move a ring, trinket or one-hander to the other slot of its pair could leave one of the outfit's items in your bags (about one switch in two) and put on a temporary outfit. Thanks Rambomst (upstream PR #12).
